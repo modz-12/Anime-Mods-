@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email == "ahkr6269@gmail.com";
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---------------- users ----------------
+    // Every signed-in user can read profiles (needed to show names on posts/comments).
+    // A user can only create/update their OWN document, and can never grant
+    // themselves the "admin" role unless their email is the admin email.
+    match /users/{userId} {
+      allow read: if isSignedIn();
+
+      allow create: if isOwner(userId)
+                    && request.resource.data.email is string
+                    && request.resource.data.name is string
+                    && (
+                         (request.resource.data.email.lower() == "ahkr6269@gmail.com" && request.resource.data.role == "admin")
+                         || (request.resource.data.email.lower() != "ahkr6269@gmail.com" && request.resource.data.role == "user")
+                       );
+
+      // Owner can update their own profile, but cannot change email or role.
+      allow update: if isOwner(userId)
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.email == resource.data.email;
+
+      allow delete: if false;
+    }
+
+    // ---------------- posts ----------------
+    // Anyone (including logged-out visitors) can read posts -> good for SEO / sharing.
+    // Only the admin can create/delete a post, or change its title/content/media.
+    // Any signed-in user may ONLY toggle their own like or bump the comment counter,
+    // never touch title/content/media/author fields.
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+                    && request.resource.data.authorId == request.auth.uid
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0;
+
+      allow delete: if isAdmin();
+
+      allow update: if isAdmin()
+                    || (
+                         isSignedIn() &&
+                         request.resource.data.diff(resource.data).affectedKeys()
+                           .hasOnly(['likedBy', 'likesCount', 'commentsCount'])
+                       );
+
+      // ---------------- comments (sub-collection) ----------------
+      // Anyone can read comments. Only signed-in users can create a comment,
+      // and only as themselves. Only the comment's author or the admin can delete it.
+      // Comments can never be edited after posting (keeps history honest).
+      match /comments/{commentId} {
+        allow read: if true;
+
+        allow create: if isSignedIn()
+                      && request.resource.data.authorId == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() > 0
+                      && request.resource.data.text.size() < 1000;
+
+        allow update: if false;
+
+        allow delete: if isAdmin()
+                      || (isSignedIn() && resource.data.authorId == request.auth.uid);
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Anime Mods - أقوى منصة عربية لمشاركة الأنمي والمانجا</title>
+<meta name="description" content="Anime Mods منصة عربية لمشاركة قصص وفصول الأنمي والمانجا، تفاعل بالإعجاب والتعليق وشاهد المنشورات الأكثر رواجاً.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+
+<div id="offlineOverlay">
+  <i class="fa-solid fa-wifi" style="opacity:.4;"></i>
+  <h2>لا يوجد اتصال بالإنترنت</h2>
+  <p>يبدو أن اتصالك بالإنترنت منقطع. تحقق من الشبكة وسيتم تحديث الصفحة تلقائياً عند عودة الاتصال.</p>
+  <button class="btn btn-primary" onclick="location.reload()">إعادة المحاولة</button>
+</div>
+
+<script>
+(function(){
+  function updateOffline(){
+    var el = document.getElementById('offlineOverlay');
+    if (el) el.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('offline', updateOffline);
+  window.addEventListener('online', updateOffline);
+  updateOffline();
+})();
+</script>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a class="logo" href="index.html">
+      <span class="logo-glow">ANIME</span><span>MODS</span>
+      <span id="adminTag" class="admin-tag hidden">مشرف</span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" href="index.html">الرئيسية</a>
+      <a class="nav-link" href="latest.html">الأحدث</a>
+    </div>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);"></i>
+      <input type="text" id="searchInput" placeholder="ابحث في المنشورات..." oninput="App.handleSearch(this.value)">
+    </div>
+    <div class="nav-actions">
+      <div id="authActions"><button class="btn btn-primary" onclick="UI.showModal('authModal')">تسجيل الدخول</button></div>
+    </div>
+  </div>
+</nav>
+
+<main class="main-container">
+  <section class="hero-banner">
+    <h1 style="font-size:clamp(1.7rem,4vw,2.6rem);font-weight:900;line-height:1.25;">مجتمع الأنمي والمانجا <span class="logo-glow">Anime Mods</span></h1>
+    <p style="color:var(--text-muted);margin-top:10px;font-size:1rem;">شارك، اقرأ، وناقش أحدث الفصول والمنشورات مع المجتمع. هذه الصفحة تعرض المنشورات <strong>الأكثر رواجاً</strong>.</p>
+  </section>
+  <div class="section-header"><h2 style="font-size:1.2rem;font-weight:800;"><i class="fa-solid fa-fire"></i> الأكثر رواجاً</h2></div>
+  <div id="feedGrid" class="grid-stories"></div>
+  <div id="appFatalError">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    تعذر تحميل التطبيق. تحقق من اتصالك بالإنترنت ثم أعد تحميل الصفحة.
+    <div style="margin-top:16px;"><button class="btn btn-primary" onclick="location.reload()">إعادة التحميل</button></div>
+  </div>
+</main>
+
+<button id="fab" class="fab hidden" onclick="PostForm.openCreate()"><i class="fa-solid fa-plus"></i></button>
+
+<div class="mobile-nav">
+  <a href="index.html" class="active"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
+  <a href="latest.html"><i class="fa-solid fa-compass"></i><span>الأحدث</span></a>
+  <a href="profile.html"><i class="fa-solid fa-user"></i><span>حسابي</span></a>
+</div>
+
+<div id="authModal" class="modal hidden">
+  <div class="modal-card">
+    <button class="close-btn" onclick="UI.closeModal('authModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="authTitle" style="font-size:1.4rem;font-weight:800;margin-bottom:8px;">تسجيل الدخول</h2>
+    <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:16px;">مرحباً بك في Anime Mods</p>
+    <form id="authForm" onsubmit="App.handleAuth(event)">
+      <div class="input-group" id="nameField" style="display:none;">
+        <label>اسم المستخدم</label>
+        <input type="text" id="authName" placeholder="أدخل اسمك هنا">
+      </div>
+      <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="authEmail" required placeholder="name@example.com">
+      </div>
+      <div class="input-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="authPassword" required placeholder="••••••••" minlength="6">
+      </div>
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-full">دخول</button>
+    </form>
+    <div class="divider"><span>أو عبر</span></div>
+    <button class="btn btn-google btn-full" onclick="App.loginGoogle()"><i class="fa-brands fa-google"></i> متابعة باستخدام Google</button>
+    <p class="auth-switch" onclick="UI.toggleAuthMode()">ليس لديك حساب؟ <span id="authSwitchText">إنشاء حساب جديد</span></p>
+  </div>
+</div>
+
+<div id="postFormModal" class="modal hidden">
+  <div class="modal-card wide">
+    <button class="close-btn" onclick="UI.closeModal('postFormModal')"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="postFormTitle" style="font-size:1.3rem;font-weight:800;margin-bottom:16px;">منشور جديد</h2>
+    <form id="postForm" onsubmit="PostForm.submit(event)">
+      <div class="input-group"><label>العنوان</label><input type="text" id="postTitleInput" required placeholder="عنوان المانجا / المنشور"></div>
+      <div class="input-group"><label>المحتوى / الوصف</label><textarea id="postContentInput" rows="5" placeholder="اكتب النص هنا..."></textarea></div>
+      <div class="input-group">
+        <label>ملف مرفق (صورة، فيديو، أو أي ملف) - اختياري</label>
+        <div class="file-drop" onclick="document.getElementById('postFileInput').click()">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.4rem;display:block;margin-bottom:6px;"></i>اضغط لاختيار ملف
+        </div>
+        <input type="file" id="postFileInput" class="hidden" onchange="PostForm.onFileChange(event)">
+        <div id="postFilePreview" class="file-preview"></div>
+      </div>
+      <div id="postFormError" class="auth-error"></div>
+      <button type="submit" id="postSubmitBtn" class="btn btn-primary btn-full">نشر</button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
